@@ -2,6 +2,9 @@ name: 'Run Jenkins Job and get build result'
 description: 'Triggers Jenkins Job and get build result'
 author: 'Toptal'
 inputs:
+  jenkins_external_base_url:
+    required: true
+    description: 'Jenkins external base domain URL'
   jenkins_url:
     required: true
     description: 'Jenkins domain URL'
