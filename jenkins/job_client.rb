@@ -4,12 +4,13 @@ require 'json'
 module Jenkins
   class JobClient
 
-    attr_reader :async_mode, :jenkins_url, :jenkins_user, :jenkins_token, :proxy, :job_name, :job_params, :job_timeout
+    attr_reader :async_mode, :jenkins_external_base_url, :jenkins_url, :jenkins_user, :jenkins_token, :proxy, :job_name, :job_params, :job_timeout
 
     DEFAULT_TIMEOUT = 30
     INTERVAL_SECONDS = 10
 
     def initialize(args)
+      @jenkins_external_base_url = args['INPUT_JENKINS_EXTERNAL_BASE_URL']
       @jenkins_url = args['INPUT_JENKINS_URL'].chomp('/')
       @jenkins_user = args['INPUT_JENKINS_USER']
       @jenkins_token = args['INPUT_JENKINS_TOKEN']
@@ -89,8 +90,9 @@ module Jenkins
 
     def job_progress(job_run_url, job_timeout = DEFAULT_TIMEOUT)
       job_timeout = job_timeout.to_i if job_timeout.is_a? String
-      job_progress_url = "#{job_run_url}api/json"
-      job_log_url = "#{job_run_url}logText/progressiveText"
+      new_job_run_url = job_run_url.gsub(jenkins_external_base_url, jenkins_url.chomp('/'))
+      job_progress_url = "#{new_job_run_url}api/json"
+      job_log_url = "#{new_job_run_url}logText/progressiveText"
       build_response = nil
       build_result = nil
       timeout_countdown = job_timeout
